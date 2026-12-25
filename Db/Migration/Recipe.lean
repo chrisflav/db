@@ -14,7 +14,13 @@ variable {α : Type u} {k : Type t} [Hashable k] [BEq k] [LawfulBEq k] [LawfulHa
 
 def Std.HashMap.IndexType (m : Std.HashMap k α) : Type :=
   Fin m.keys.length
-  deriving Hashable, DecidableEq, Repr, Enum
+
+-- Spelled out rather than derived: `deriving` through the definition fails, claiming the
+-- `List.length` in its body is noncomputable.
+instance (m : Std.HashMap k α) : Hashable m.IndexType := inferInstanceAs (Hashable (Fin _))
+instance (m : Std.HashMap k α) : DecidableEq m.IndexType := inferInstanceAs (DecidableEq (Fin _))
+instance (m : Std.HashMap k α) : Repr m.IndexType := inferInstanceAs (Repr (Fin _))
+instance (m : Std.HashMap k α) : Enum m.IndexType := inferInstanceAs (Enum (Fin _))
 
 instance (m : Std.HashMap k α) [ToString k] : ToString m.IndexType where
   toString (i : Fin _) := toString m.keys[i]
@@ -34,7 +40,7 @@ theorem List.Nodup.finIdxOf?_getElem {α : Type u} [BEq α] [LawfulBEq α] {l : 
   refine ⟨rfl, fun j hj heq => ?_⟩
   suffices j = i by grind
   ext
-  apply (List.getElem?_inj j.isLt h).mp
+  apply (h.getElem?_inj j.isLt).mp
   grind
 
 -- TODO: generalise by adding a `LawfulFromToString` class
