@@ -47,7 +47,7 @@ class Disjoint (α β : Type) [Indexing α] [Indexing β] : Prop where
     Indexing (α ⊕ β) where
   length := Enum.length α + Enum.length β
   encoding :=
-    (Equiv.sumCongr Enum.encoding Enum.encoding).trans finSumFinEquiv
+    (Db.Equiv.sumCongr Enum.encoding Enum.encoding).trans Db.finSumFinEquiv
   toString.toString := Sum.elim ToString.toString ToString.toString
   fromString.fromString s :=
     match (FromString.fromString s : Option α) with
@@ -64,7 +64,7 @@ class Disjoint (α β : Type) [Indexing α] [Indexing β] : Prop where
 @[reducible] def Indexing.sum (α β : Type) [Indexing α] [Indexing β] : Indexing (α ⊕ β) where
   length := Enum.length α + Enum.length β
   encoding :=
-    (Equiv.sumCongr Enum.encoding Enum.encoding).trans finSumFinEquiv
+    (Db.Equiv.sumCongr Enum.encoding Enum.encoding).trans Db.finSumFinEquiv
   toString.toString :=
     Sum.elim (fun a => s!"left__{ToString.toString a}")
       (fun a => s!"right__{ToString.toString a}")

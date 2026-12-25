@@ -9,7 +9,7 @@ import Db.Utils.Equiv
 structure Indexing.Map {α β : Type} [Indexing α] [Indexing β] (f : α → β) : Prop where
   toString_apply (a : α) : ToString.toString (f a) = ToString.toString a
 
-structure Indexing.Equiv (α β : Type) [Indexing α] [Indexing β] extends α ≃ β where
+structure Indexing.Equiv (α β : Type) [Indexing α] [Indexing β] extends Db.Equiv α β where
   indexing_toFun : Indexing.Map toFun
 
 @[ext]

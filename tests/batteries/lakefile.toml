@@ -1,0 +1,15 @@
+name = "batteries_compat"
+defaultTargets = ["batteries_compat"]
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "v4.37.0"
+
+[[require]]
+name = "db"
+path = "../.."
+
+[[lean_exe]]
+name = "batteries_compat"
+root = "Main"

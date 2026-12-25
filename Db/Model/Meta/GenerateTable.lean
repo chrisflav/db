@@ -142,27 +142,27 @@ class HasColumn (α : Type) where
 
 instance : HasDBType Bool where
   type := .bool
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance (n : Nat) : HasDBType (VarChar n) where
   type := .varchar n
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance : HasDBType Int where
   type := .int
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance : HasDBType String where
   type := .text
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance : HasDBType Float where
   type := .float
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance : HasColumn AutoKey where
   column := { type := .int, nullable := false, autoIncrement := true }
-  encoding := Equiv.refl _
+  encoding := Db.Equiv.refl _
 
 instance (α : Type) [HasDBType α] : HasColumn α where
   column.type := HasDBType.type α
@@ -206,7 +206,7 @@ def generateHasTable (decl indexName tableName : Name) : CommandElabM Unit := do
             -- evaluate the values function
             ← Meta.mkAppM' valFun #[← Meta.mkAppM (indexName ++ f.1) #[]])
       Meta.mkLambdaFVars #[x] body
-    let appEquiv ← Meta.mkAppOptM ``Equiv.mk #[Expr.const decl [], entryType, toFun, invFun]
+    let appEquiv ← Meta.mkAppOptM ``Db.Equiv.mk #[Expr.const decl [], entryType, toFun, invFun]
     match (← Meta.inferType appEquiv).getForallArgs with
     | [(_name₁, type₁), (_name₂, type₂)] =>
       let e₁ ← Meta.mkFreshExprMVar type₁

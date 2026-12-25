@@ -115,7 +115,7 @@ def deriveEnum (declNames : Array Name) : CommandElabM Bool := do
           List.asExpr (.const declNames[0]! []) (fields.map fun x => .const (x) [])
         let body ← Meta.mkAppM ``List.get #[listExpr, x]
         Meta.mkLambdaFVars #[x] body
-      let appEquiv ← Meta.mkAppOptM ``Equiv.mk #[Expr.const declNames[0]! [], finType, toFun, invFun]
+      let appEquiv ← Meta.mkAppOptM ``Db.Equiv.mk #[Expr.const declNames[0]! [], finType, toFun, invFun]
       match (← Meta.inferType appEquiv).getForallArgs with
       | [(_name₁, type₁), (_name₂, type₂)] =>
         let e₁ ← Meta.mkFreshExprMVar type₁
