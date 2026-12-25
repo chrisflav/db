@@ -19,8 +19,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # Only installs the toolchain: the scratch package has no committed manifest, so that
+      # it always resolves db's current dependencies.
       - uses: leanprover/lean-action@v1
         with:
-          lake-package-directory: tests/batteries
+          auto-config: false
+          build: false
           test: false
           lint: false
+          use-github-cache: false
+      - name: Build db next to Batteries
+        working-directory: tests/batteries
+        run: |
+          lake update
+          lake build
