@@ -1,5 +1,7 @@
 universe u₁ u₂ u₃ u₄ u v
 
+namespace Db
+
 structure Equiv (α : Type u) (β : Type v) where
   toFun : α → β
   invFun : β → α
@@ -8,7 +10,7 @@ structure Equiv (α : Type u) (β : Type v) where
 
 attribute [simp, grind =] Equiv.invFun_toFun Equiv.toFun_invFun
 
-notation α:max " ≃ " β:max => Equiv α β
+notation α:max " ≃ " β:max => Db.Equiv α β
 
 @[ext]
 theorem Equiv.ext {α : Type u} {β : Type v} {e₁ e₂ : α ≃ β}
@@ -54,3 +56,5 @@ def Equiv.optionCongr {α : Type u₁} {β : Type u₂} (e : α ≃ β) :
   invFun := Option.map e.invFun
   invFun_toFun a := by induction a <;> grind
   toFun_invFun b := by induction b <;> grind
+
+end Db

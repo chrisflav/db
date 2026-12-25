@@ -12,3 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+
+  batteries-compat:
+    # db must build next to all of Batteries (v4.37.0 added a root-level `Equiv`).
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: tests/batteries
+          test: false
+          lint: false
