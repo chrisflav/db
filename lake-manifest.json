@@ -1,26 +1,33 @@
-{"version": "1.2.0",
+{
+ "version": "1.2.0",
  "packagesDir": ".lake/packages",
- "packages":
- [{"url": "https://github.com/leanprover/leansqlite",
+ "packages": [
+  {
+   "url": "https://github.com/leanprover/leansqlite",
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "0be4df908d1a8e75b58961041e2b4973692623df",
+   "rev": "fe21fb8a3baa933605fbf827719237b7ab8191dc",
    "name": "leansqlite",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "0be4df908d1a8e75b58961041e2b4973692623df",
+   "inputRev": "v4.37.0",
    "inherited": false,
-   "configFile": "lakefile.lean"},
-  {"url": "https://github.com/leanprover-community/quote4",
+   "configFile": "lakefile.lean"
+  },
+  {
+   "url": "https://github.com/leanprover-community/quote4",
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "f46324995fca5f0483b742e4eb4daec7f4ee50d2",
+   "rev": "18f91fdfbd847b5caa9f53cab0431d61a070bb7e",
    "name": "quot4",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "v4.31.0",
+   "inputRev": "v4.37.0",
    "inherited": false,
-   "configFile": "lakefile.toml"}],
+   "configFile": "lakefile.toml"
+  }
+ ],
  "name": "db",
  "lakeDir": ".lake",
- "fixedToolchain": false}
+ "fixedToolchain": false
+}

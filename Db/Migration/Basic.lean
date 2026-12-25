@@ -13,7 +13,7 @@ structure Indexing.Equiv (α β : Type) [Indexing α] [Indexing β] extends α �
   indexing_toFun : Indexing.Map toFun
 
 @[ext]
-def Indexing.Equiv.ext {α β : Type} [Indexing α] [Indexing β]
+theorem Indexing.Equiv.ext {α β : Type} [Indexing α] [Indexing β]
     {e₁ e₂ : Indexing.Equiv α β} (h : e₁.toFun = e₂.toFun) :
     e₁ = e₂ := by
   cases e₁

@@ -567,28 +567,30 @@ partial def Select.column {d : Database} {view : View d} (q : Query d view) (col
 Each case merges what it can into the translation it is given and wraps it in a subquery only when
 it cannot; the comments say which is which. -/
 partial def translate {d : Database} {view : View d} (q : Query d view) :
-    StateM Nat (Translation view) := do
+    StateM Nat (Translation view) :=
+  -- The `match` stands outside the `do` block: a `match` inside `do` does not generalize the
+  -- query's index `view`, so a case such as `.all` would not fix it to that case's view.
   match q with
-  | .all table =>
+  | .all table => do
     -- Every table occurrence is aliased, so that a table joined with itself has two names.
     let a ← fresh
     return { from_ := .tableName (ToString.toString table) (some a)
              column := fun i => .column a ((Table.view table).alias i) }
-  | .filter e q =>
+  | .filter e q => do
     let t ← (← translate q).flatten
     -- The condition is translated in the source's own environment, so a filter on a column an
     -- `extend` or a `correlate` computed names that computation rather than an alias of the same
     -- `SELECT` list — which PostgreSQL does not have in scope in a `WHERE`.
     let c ← Expr.fromExpr t.column e
     return { t with condition := Expr.conj t.condition c }
-  | .join q₁ q₂ =>
+  | .join q₁ q₂ => do
     let t₁ ← (← translate q₁).joinable
     let t₂ ← (← translate q₂).joinable
     return { from_ := .crossJoin t₁.from_ t₂.from_
              condition := Expr.conj t₁.condition t₂.condition
              column := Sum.elim t₁.column t₂.column
              ctes := t₁.ctes ++ t₂.ctes }
-  | .leftJoin q₁ q₂ on =>
+  | .leftJoin q₁ q₂ on => do
     let t₁ ← (← translate q₁).joinable
     -- The right-hand side has to be one the join can null-extend, which is more than being a join
     -- operand: see `Translation.readsColumns`.
@@ -605,7 +607,7 @@ partial def translate {d : Database} {view : View d} (q : Query d view) :
              condition := t₁.condition
              column := env
              ctes := t₁.ctes ++ t₂.ctes }
-  | .project p q =>
+  | .project p q => do
     -- A projection renames and drops output columns, which only the `SELECT` list at the top ever
     -- sees, so it generates no SQL at all: it just re-indexes the column expressions.
     let t ← translate q
@@ -618,7 +620,7 @@ partial def translate {d : Database} {view : View d} (q : Query d view) :
              offset := t.offset
              isAggregate := t.isAggregate
              ctes := t.ctes }
-  | .orderBy keys q =>
+  | .orderBy keys q => do
     let t ← translate q
     -- Sorting the rows a limit already selected is not the same as sorting before the limit.
     let t ← if t.limit.isSome || t.offset.isSome then t.wrap else pure t
@@ -628,18 +630,18 @@ partial def translate {d : Database} {view : View d} (q : Query d view) :
       ({ expr := t.column k.column, direction := k.direction, collation := k.collation,
          nulls := k.nulls } : OrderKey)
     return { t with orderBy := newKeys ++ t.orderBy }
-  | .limit n q =>
+  | .limit n q => do
     let t ← translate q
     -- A second limit has to apply to the rows the first one selected.
     let t ← if t.limit.isSome then t.wrap else pure t
     return { t with limit := some n }
-  | .offset n q =>
+  | .offset n q => do
     let t ← translate q
     -- `LIMIT n OFFSET m` skips before it takes, so an offset applied to a query that already
     -- limits its rows would be applied in the wrong order.
     let t ← if t.limit.isSome || t.offset.isSome then t.wrap else pure t
     return { t with offset := some n }
-  | .aggregate (out := out) a q =>
+  | .aggregate (out := out) a q => do
     let t ← translate q
     -- Beyond the reasons `isFlat` gives, an inner `ORDER BY` forces the wrap too: ordering rows
     -- before grouping them means nothing, and once the grouping were merged in, PostgreSQL would
@@ -657,14 +659,14 @@ partial def translate {d : Database} {view : View d} (q : Query d view) :
              groupBy := a.groupColumns.map t.column
              isAggregate := true
              ctes := t.ctes }
-  | .extend name _ e q =>
+  | .extend name _ e q => do
     -- A computed column never needs a wrap: it changes no row set, and an expression over the
     -- source's column expressions is a legal `SELECT` list entry wherever they are — over an
     -- aggregate select list included, where it becomes an expression over the aggregates.
     let t ← translate q
     let value ← Expr.fromExpr t.column e
     return { t with column := Sum.elim t.column (fun _ => value) }
-  | .correlate name q sub on agg _ =>
+  | .correlate name q sub on agg _ => do
     -- A scalar subquery correlated with a row of an aggregate is not a thing: the outer row is a
     -- group, and the condition would name columns the grouping no longer has.
     let t ← translate q
@@ -687,14 +689,14 @@ partial def translate {d : Database} {view : View d} (q : Query d view) :
     return { t with
              column := Sum.elim t.column (fun _ => .scalar scalar)
              ctes := t.ctes ++ s.ctes }
-  | .cteRef name view =>
+  | .cteRef name view => do
     -- A reference to a relation the enclosing statement declares, which stands in a `FROM` just as
     -- a table does. Its columns carry the aliases of `view`, because the CTE's body is rendered by
     -- `toSelect`, which is what names them so.
     let a ← fresh
     return { from_ := .tableName name (some a)
              column := fun i => .column a (view.alias i) }
-  | .recursive (view := view) name base step =>
+  | .recursive (view := view) name base step => do
     -- A branch that orders, limits or offsets its rows becomes a subquery first: those clauses
     -- belong to the compound statement and not to one of its branches, so written out where they
     -- stand both backends reject the statement. See `Translation.isUnionBranch`.

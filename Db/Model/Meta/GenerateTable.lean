@@ -75,7 +75,11 @@ def mkFinMatch (l : List Expr) (var : Q(Fin $(l).length)) : Expr :=
 def elabEnum (name : Name) (names : List (Name × String)) : CommandElabM Unit := do
   let decl : Declaration :=
     mkEnumDeclaration name (names.map Prod.fst)
-  liftCoreM <| addAndCompile decl
+  liftCoreM <| do
+    addDecl decl
+    -- `addAndCompile` does not compile an inductive type, and the instances derived below cannot
+    -- be compiled before it is; this is the step the `inductive` command itself takes.
+    compileDecls #[name]
   liftTermElabM <| do
     mkCasesOn name
     mkCtorIdx name

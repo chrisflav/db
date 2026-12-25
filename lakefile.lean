@@ -137,10 +137,10 @@ lean_exe «testdb-postgres» where
   root := `Db.Examples.PostgresMain
   moreLinkArgs := run_io libpqLinkArgs
 
-require quot4 from git "https://github.com/leanprover-community/quote4" @ "v4.31.0"
+require quot4 from git "https://github.com/leanprover-community/quote4" @ "v4.37.0"
 
 require leansqlite from git
-  "https://github.com/leanprover/leansqlite" @ "0be4df908d1a8e75b58961041e2b4973692623df"
+  "https://github.com/leanprover/leansqlite" @ "v4.37.0"
 
 @[default_target] lean_exe db where
   root := `Main
